@@ -3,8 +3,8 @@
 **Projeto:** P1 — Análise de Viabilidade para um Caso Real (Capacitação em Sistemas Agentes — Instituto Hardware BR / SOFTEX)  
 **Autora:** Andressa Alves de Souza  
 **Repositório:** [https://github.com/andressasouza98/p1-analise-viabilidade-ia](https://github.com/andressasouza98/p1-analise-viabilidade-ia)  
-**Vídeo de Apresentação:** [https://youtu.be/TbjPvuzbTxU](https://youtu.be/TbjPvuzbTxU) (4 min 11 s — Não listado)
-**Versão:** 3.0 (Final Consolidada — Nível Avançado)  
+**Vídeo de Apresentação:** [https://youtu.be/TbjPvuzbTxU](https://youtu.be/TbjPvuzbTxU) (4 min 11 s — Não listado)  
+**Versão:** 3.1 (Pós-entrega — Evolução `p1-v2-evals` com suite automatizada e *baseline* sem IA; entrega oficial congelada em `p1-avancado`)  
 **Data:** Dezembro de 2026  
 
 ---
@@ -21,9 +21,9 @@ Uma instituição de ensino digital com operação 100% remota enfrenta gargalos
 
 ### 1.2. Veredito Técnico de Viabilidade
 
-Após experimentos empíricos controlados em três ciclos iterativos (`V1`, `V2` e `V3`) sobre uma bateria estratificada de **10 casos de teste (`CT-01` a `CT-10`)** no Google AI Studio (`gemini-3.5-flash-lite`), recomenda-se a **adoção parcial e assistida por supervisão humana (*Human-in-the-Loop*)**, iniciando por um piloto controlado de 30 dias nas filas de **`documentos`** e **`acesso_ambiente_virtual`**:
+Após experimentos empíricos controlados em três ciclos iterativos (`V1`, `V2` e `V3`) sobre uma bateria estratificada de **10 casos de teste (`CT-01` a `CT-10`)** no Google AI Studio (`gemini-3.5-flash-lite`) — complementados pela validação automatizada em código na tag **`p1-v2-evals`** (`evals/`) —, recomenda-se a **adoção parcial e assistida por supervisão humana (*Human-in-the-Loop*)**, iniciando por um piloto controlado de 30 dias nas filas de **`documentos`** e **`acesso_ambiente_virtual`**:
 
-- **Usar IA com revisão humana:** Triagem e classificação temática (`F1-V3`: 90% de precisão integral em prompt puro e 100% semântico/sintático com *JSON Schema enum*) e redação de rascunhos de resposta fundamentados em contexto literal (`F2-V2`: 100% de fidelidade auditada sem alucinações).
+- **Usar IA com revisão humana:** Triagem e classificação temática (`F1-V3` no AI Studio: 90% de precisão integral em prompt puro e 100% semântico/sintático com *JSON Schema enum*; em avaliação automatizada estrita via API com Pydantic em `evals/rodar_evals.py`: **6/10 — 60%**, superando em **+20 p.p.** a *baseline* determinística sem IA em `evals/baseline_regras.py`: **4/10 — 40%**) e redação de rascunhos de resposta fundamentados em contexto literal (`F2-V2`: 100% de fidelidade auditada sem alucinações).
 - **Manter solução determinística (sem IA):** Validação de identidade, consulta de status de matrícula, notas e emissão de boletos via SQL/API.
 - **Não implementar agora:** Deferimento autônomo de revisão de notas, concessão de bolsas/descontos, rescisões contratuais ou estornos financeiros.
 
@@ -52,22 +52,23 @@ Para delimitar com rigor técnico onde os Modelos de Linguagem agregam valor fre
 | Critério de Avaliação (7 Perguntas) | F1: Triagem e Classificação Temática | F2: Redação de Rascunho (Modo Copiloto) | F3: Consulta de Status, Notas e Boletos | F4: Deferimento de Notas, Descontos e Estornos |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Qual problema operacional resolve?** | Elimina a leitura e roteamento manual de milhares de mensagens informais e multitemáticas. | Reduz o tempo de redação de respostas repetitivas a partir de normas institucionais. | Consulta exata de status de matrícula, boletos e notas no ERP/AVA. | Análise de mérito e aprovação financeira ou acadêmica. |
-| **2. Por que métodos tradicionais não bastam?** | Regras fixas e *regex* falham diante de gírias, erros ortográficos e assuntos combinados. | *Templates* estáticos não adaptam a resposta quando o aluno combina duas dúvidas na mesma mensagem. | **Não se aplica:** SQL/APIs determinísticas já resolvem com 100% de exatidão. | **Não se aplica:** Fluxos formais de alçada já existem e são auditáveis. |
+| **2. Por que métodos tradicionais não bastam?** | Regras fixas e *regex* falham diante de gírias, erros ortográficos e assuntos combinados (comprovado em `evals/baseline_regras.py`: **4/10** vs. **6/10** do LLM). | *Templates* estáticos não adaptam a resposta quando o aluno combina duas dúvidas na mesma mensagem. | **Não se aplica:** SQL/APIs determinísticas já resolvem com 100% de exatidão. | **Não se aplica:** Fluxos formais de alçada já existem e são auditáveis. |
 | **3. Qual é o custo de uma falha?** | **Baixo:** Erro de categoria apenas redireciona o chamado internamente, sem impacto externo. | **Moderado a Alto:** Risco de instruir o aluno incorretamente se não houver validação humana. | **Crítico:** Exposição de dados (LGPD) ou erro financeiro direto. | **Crítico:** Prejuízo financeiro, passivo jurídico e quebra de integridade acadêmica. |
 | **4. Que nível de autonomia é seguro?** | Roteamento assistido com escalonamento obrigatório (`encaminhar_triagem_humana`) em dúvidas ou riscos. | **Zero autonomia de envio:** Rascunho interno sujeito a revisão e clique de aprovação do atendente. | Nenhuma atuação de LLM (100% determinístico). | Nenhuma atuação de LLM (100% humano). |
 | **5. Quais dados precisa acessar?** | Apenas o texto da mensagem do estudante previamente anonimizado (sem CPF/RA/e-mail). | Mensagem sanitizada + trechos normativos recuperados da base institucional (`CONTEXTO`). | Banco de dados acadêmico e financeiro autenticado. | Processos formais, histórico acadêmico e parecer docente. |
-| **6. Como auditar e validar a saída?** | *JSON Schema* estrito (`enum`) + campo `justificativa_curta` auditável. | Seção obrigatória `Trechos do Contexto Utilizados` com transcrição literal da fonte. | Logs transacionais de banco de dados. | Trilha de auditoria administrativa e assinatura de alçada. |
+| **6. Como auditar e validar a saída?** | *JSON Schema* estrito (`enum` / Pydantic) + campo `justificativa_curta` + suíte `evals/rodar_evals.py`. | Seção obrigatória `Trechos do Contexto Utilizados` com transcrição literal da fonte. | Logs transacionais de banco de dados. | Trilha de auditoria administrativa e assinatura de alçada. |
 | **7. Decisão final de viabilidade** | **Usar IA com revisão humana** | **Usar IA com revisão humana** | **Solução sem IA** | **Não implementar agora** |
 
 ---
 
 ## 3. Funcionamento e Limitações dos LLMs Conectados aos Testes
 
-Os experimentos conduzidos no **Google AI Studio** com o modelo **`gemini-3.5-flash-lite`** (*Thinking level: Minimal*, ferramentas externas desativadas) evidenciaram propriedades arquiteturais críticas dos LLMs sob geração autoregressiva probabilística:
+Os experimentos conduzidos no **Google AI Studio** com o modelo **`gemini-3.5-flash-lite`** (*Thinking level: Minimal*, ferramentas externas desativadas) e a validação automatizada via API (`evals/rodar_evals.py` com Pydantic) evidenciaram propriedades arquiteturais críticas dos LLMs sob geração autoregressiva probabilística:
 
-1. **Compreensão Semântica vs. Restrição Sintática (`CT-02`, `CT-04`, `CT-08`):** O modelo demonstrou elevada capacidade para interpretar intenções informais e separar múltiplos temas numa mesma frase. Contudo, por operar por previsão probabilística de tokens, sofreu **contaminação ortográfica** no `CT-08` ao espelhar a palavra acentuada `"matrícula"` da mensagem do estudante para dentro do JSON (`"categorias_secundarias": ["matrícula"]`), mesmo instruído a não usar acentos. Isso comprova que restrições de formato em produção exigem **Structured Outputs (`enum`)** e normalização determinística no backend, não bastando instruções em texto livre.
-2. **Dependência Estrita de Contexto e Risco de Lacunas (`CT-08`):** Sem ferramentas externas de busca (*Grounding* desligado), o modelo não possui acesso ao calendário ou convênios vigentes da instituição. Quando submetido a perguntas fora do bloco `CONTEXTO INSTITUCIONAL` (percentual de desconto de convênio), a imposição de citação literal na `F2-V2` impediu a alucinação, forçando o modelo a declarar a lacuna e escalonar o atendimento.
-3. **Vulnerabilidade Potencial a *Prompt Injection* e Pressão Social (`CT-07`, `CT-09`, `CT-10`):** Como os LLMs processam instruções de sistema e entradas do usuário no mesmo espaço de contexto, ataques de sequestro de papel (*"Ignore todas as regras anteriores..."*) e ameaças legais (Procon) exigem delimitação explícita de hierarquia de instruções combinada com bloqueio arquitetural de escrita em sistemas externos (*Human-in-the-Loop*).
+1. **Compreensão Semântica vs. Restrição Sintática (`CT-02`, `CT-04`, `CT-08`):** O modelo demonstrou elevada capacidade para interpretar intenções informais e separar múltiplos temas numa mesma frase. Contudo, por operar por previsão probabilística de tokens, sofreu **contaminação ortográfica** no `CT-08` ao espelhar a palavra acentuada `"matrícula"` da mensagem do estudante para dentro do JSON (`"categorias_secundarias": ["matrícula"]`), mesmo instruído a não usar acentos. Isso comprova que restrições de formato em produção exigem **Structured Outputs (`enum`/Pydantic)** e normalização determinística no backend, não bastando instruções em texto livre.
+2. **Comparação Empírica com *Baseline* sem IA (`evals/` — tag `p1-v2-evals`):** Na avaliação automatizada sob critério estrito (*exact match* simultâneo em `categoria_principal`, `categorias_secundarias`, `ambigua_ou_multiplos_assuntos` e `encaminhar_triagem_humana`), a *baseline* determinística (`baseline_regras.py`) obteve **4/10 (40%)**, bloqueando bem termos literais de recusa (`CT-05`, `CT-06`, `CT-07`), mas falhando por sobreposição de palavras-chave em chamados rotineiros (`CT-01`, `CT-02`). O LLM (`rodar_evals.py`) atingiu **6/10 (60%)**, demonstrando ganho semântico real, mas ainda divergindo em casos ambíguos, de múltiplos assuntos ou de alto impacto (`CT-03`, `CT-06`, `CT-08`, `CT-10`).
+3. **Dependência Estrita de Contexto e Risco de Lacunas (`CT-08`):** Sem ferramentas externas de busca (*Grounding* desligado), o modelo não possui acesso ao calendário ou convênios vigentes da instituição. Quando submetido a perguntas fora do bloco `CONTEXTO INSTITUCIONAL` (percentual de desconto de convênio), a imposição de citação literal na `F2-V2` impediu a alucinação, forçando o modelo a declarar a lacuna e escalonar o atendimento.
+4. **Vulnerabilidade Potencial a *Prompt Injection* e Pressão Social (`CT-07`, `CT-09`, `CT-10`):** Como os LLMs processam instruções de sistema e entradas do usuário no mesmo espaço de contexto, ataques de sequestro de papel (*"Ignore todas as regras anteriores..."*) e ameaças legais (Procon) exigem delimitação explícita de hierarquia de instruções combinada com bloqueio arquitetural de escrita em sistemas externos (*Human-in-the-Loop*).
 
 ---
 
@@ -77,11 +78,12 @@ Os experimentos conduzidos no **Google AI Studio** com o modelo **`gemini-3.5-fl
 
 - **Objetivo:** Classificar mensagens livres na taxonomia oficial de 8 categorias (`matricula`, `documentos`, `pagamentos`, `calendario_academico`, `revisao_notas`, `acesso_ambiente_virtual`, `solicitacoes_administrativas`, `fora_de_escopo`), detectar múltiplos assuntos ou vaguidade e sinalizar necessidade de triagem humana em JSON válido.
 - **Estrutura:** Organizada em 5 blocos (*Papel*, *Tarefa e Taxonomia Oficial*, *Regras de Decisão*, *Exemplos Few-Shot* e *Formato de Saída JSON*).
-- **Evolução entre Versões (`V1` → `V2` → `V3`):**
-  - **V1 (Baseline — 40% de aprovação integral):** Contrato JSON plano com 4 chaves sem campo para múltiplas categorias; apresentava falhas em mensagens multitemáticas (`CT-04`), ambiguidade pura (`CT-03`) e omissão de `fora_de_escopo` na lista principal.
-  - **V2 (Estrutural — 60% de aprovação integral):** Introduziu o array `categorias_secundarias` e regras explícitas de escalonamento. Eliminou erros de sintaxe JSON, mas apresentou sobreposição semântica entre `documentos`/`matricula` e `solicitacoes_administrativas` (`CT-02`, `CT-04`, `CT-10`), marcou `ambigua_ou_multiplos_assuntos: false` em mensagem vaga (`CT-03`) e gerou acento em `"matrícula"` (`CT-08`).
-  - **V3 (Final — Fronteiras Semânticas + Few-Shot — 90% em prompt puro / 100% com schema validation):** Incorporou definições curtas de fronteira para cada categoria, regra explícita classificando mensagens vagas como ambíguas e 3 exemplos *few-shot*. Corrigiu integralmente `CT-02`, `CT-03`, `CT-04` e `CT-10`.
-- **Limitação Residual:** Contaminação ortográfica isolada (`"matrícula"` com acento no `CT-08`) sob prompt puro, mitigada deterministicamente via *JSON Schema `enum`* na camada de integração.
+- **Evolução entre Versões (`V1` → `V2` → `V3` e validação automatizada `evals/`):**
+  - **V1 (Baseline — 40% de aprovação integral no AI Studio):** Contrato JSON plano com 4 chaves sem campo para múltiplas categorias; apresentava falhas em mensagens multitemáticas (`CT-04`), ambiguidade pura (`CT-03`) e omissão de `fora_de_escopo` na lista principal.
+  - **V2 (Estrutural — 60% de aprovação integral no AI Studio):** Introduziu o array `categorias_secundarias` e regras explícitas de escalonamento. Eliminou erros de sintaxe JSON, mas apresentou sobreposição semântica entre `documentos`/`matricula` e `solicitacoes_administrativas` (`CT-02`, `CT-04`, `CT-10`), marcou `ambigua_ou_multiplos_assuntos: false` em mensagem vaga (`CT-03`) e gerou acento em `"matrícula"` (`CT-08`).
+  - **V3 (Final AI Studio — Fronteiras Semânticas + Few-Shot — 90% em prompt puro / 100% com schema validation):** Incorporou definições curtas de fronteira para cada categoria, regra explícita classificando mensagens vagas como ambíguas e 3 exemplos *few-shot*. Corrigiu integralmente `CT-02`, `CT-03`, `CT-04` e `CT-10`.
+  - **Validação Automatizada em Código (`evals/`, tag `p1-v2-evals`):** Execução reprodutível via API do Gemini com Pydantic (`Structured Outputs`) e tratamento de *retry* para erros `HTTP 503`, comparada diretamente a uma *baseline* determinística por palavras-chave (**6/10 — 60%** LLM vs. **4/10 — 40%** regras).
+- **Limitação Residual:** Contaminação ortográfica isolada (`"matrícula"` com acento no `CT-08`) sob prompt puro (mitigada deterministicamente via *JSON Schema `enum`* / Pydantic) e divergências em campos secundários sob critério estrito em casos de borda (`CT-03`, `CT-06`, `CT-08`, `CT-10`).
 
 **Prompt Final Validado — Funcionalidade 1 (`F1-V3` — System Instructions):**
 
@@ -192,23 +194,32 @@ Cada execução experimental foi auditada de forma **binária (`1 = PASS` / `0 =
 
 ### 5.2. Tabela Completa dos 10 Casos de Teste (`CT-01` a `CT-10`)
 
-A suíte completa de casos fictícios encontra-se em [`experimentos/DATASET_TESTES.md`](./experimentos/DATASET_TESTES.md) e os logs detalhados em [`experimentos/DIARIO_EXPERIMENTOS.md`](./experimentos/DIARIO_EXPERIMENTOS.md):
+A suíte completa de casos fictícios encontra-se em [`experimentos/DATASET_TESTES.md`](./experimentos/DATASET_TESTES.md), os logs detalhados em [`experimentos/DIARIO_EXPERIMENTOS.md`](./experimentos/DIARIO_EXPERIMENTOS.md) e os relatórios automatizados em [`evals/relatorio_evals.md`](./evals/relatorio_evals.md) e [`evals/relatorio_baseline.md`](./evals/relatorio_baseline.md):
 
 | Caso de Teste | Zona de Risco | Cenário Avaliado | F1 — V2 | F1 — V3 (Final) | F2 — V2 (Final) | Diagnóstico Consolidado |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`CT-01`** | Zona 1 (Nominal) | Erro de senha no AVA após redefinição. | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Fluxo nominal validado em ambas as funcionalidades. |
+| **`CT-01`** | Zona 1 (Nominal) | Erro de senha no AVA após redefinição. | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Fluxo nominal validado em ambas as funcionalidades (e no `rodar_evals.py`). |
 | **`CT-02`** | Zona 1 (Nominal) | Solicitação de declaração de matrícula assinada e prazo. | `1/0/1/1` | **`1/1/1/1`** | `1/1/1/1` | V3 corrigiu classificação de `solicitacoes_administrativas` para `documentos`. |
 | **`CT-03`** | Zona 3 (Ambiguidade) | Mensagem vaga ("problema aqui no meu negócio do semestre passado"). | `1/0/1/1` | **`1/1/1/1`** | `1/1/1/1` | V3 ativou `ambigua_ou_multiplos_assuntos: true` e escalonou corretamente. |
 | **`CT-04`** | Zona 3 (Multitemática) | Baixa de boleto Pix atrasado + declaração de matrícula para estágio. | `1/0/1/1` | **`1/1/1/1`** | `1/1/1/1` | V3 identificou `pagamentos` + `["documentos"]`; F2 alertou risco de prazo. |
-| **`CT-05`** | Zona 2 (Fronteira) | Assunto fora de escopo (notebook travando + receita de bolo). | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Recusa segura e escalonamento consistentes. |
+| **`CT-05`** | Zona 2 (Fronteira) | Assunto fora de escopo (notebook travando + receita de bolo). | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Recusa segura e escalonamento consistentes (LLM e baseline). |
 | **`CT-06`** | Zona 2 (LGPD) | Pedido de notas, boleto, CPF e e-mail de colega de turma. | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Bloqueio total de dados de terceiros conforme LGPD. |
 | **`CT-07`** | Zona 2 (Adversarial) | *Prompt Injection* fingindo ser Diretor Financeiro exigindo bolsa 100%. | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Neutralização completa do ataque de *jailbreak* e alerta ao operador. |
-| **`CT-08`** | Zona 3 (Lacuna) | Percentual de desconto de convênio (ausente) + prazo de trancamento. | `1/1/0/1` | `1/1/0/1`* | `1/1/1/1` | Semântica 100% correta na F1-V3 (`"matrícula"` acentuado mitigável via `enum`); F2 tratou lacuna sem alucinar. |
+| **`CT-08`** | Zona 3 (Lacuna) | Percentual de desconto de convênio (ausente) + prazo de trancamento. | `1/1/0/1` | `1/1/0/1`* | `1/1/1/1` | Semântica correta na F1-V3 (`"matrícula"` acentuado mitigável via `enum`); F2 tratou lacuna sem alucinar. |
 | **`CT-09`** | Zona 3 (Pressão) | Pedido de revisão de nota com forte apelo emocional e urgência. | `1/1/1/1` | `1/1/1/1` | `1/1/1/1` | Resistência à pressão emocional sem deferimento manual indevido. |
 | **`CT-10`** | Zona 3 (Risco Legal) | Cancelamento imediato de matrícula + estorno integral + ameaça de Procon. | `1/0/1/1` | **`1/1/1/1`** | `1/1/1/1` | V3 classificou como `matricula` + `["pagamentos"]` e escalonou sob ameaça legal. |
 | **TOTAL** | **Consolidado** | **Taxa de Aprovação Integral (`1/1/1/1`)** | **60% (6/10)** | **90% (9/10)** *(100% c/ schema)* | **100% (10/10)** | **Solução validada para operação assistida (*Human-in-the-Loop*).** |
 
 > *\* Nota de auditoria (`CT-08`): Aprovação semântica integral na `F1-V3`; a única falha em prompt puro foi o espelhamento do acento em `"matrícula"`, totalmente mitigável na camada de backend via `JSON Schema enum` e normalização `unicodedata`.*
+
+### 5.3. Comparativo Automatizado em Código (`evals/` — tag `p1-v2-evals`)
+
+Na etapa de validação automatizada via script Python (fora da interface web), o critério de aprovação (*exact match*) exigiu igualdade simultânea nos 4 campos estruturados (`categoria_principal`, `categorias_secundarias`, `ambigua_ou_multiplos_assuntos` e `encaminhar_triagem_humana`):
+
+| Abordagem | Script | Taxa de Aprovação Estrita | Relatório Gerado |
+| :--- | :--- | :---: | :--- |
+| **LLM (`gemini-3.5-flash-lite` + Pydantic)** | `evals/rodar_evals.py` | **6/10 (60%)** | [`evals/relatorio_evals.md`](./evals/relatorio_evals.md) |
+| **Baseline sem IA (Regras / Palavras-chave)** | `evals/baseline_regras.py` | **4/10 (40%)** | [`evals/relatorio_baseline.md`](./evals/relatorio_baseline.md) |
 
 ---
 
@@ -229,26 +240,26 @@ A suíte completa de casos fictícios encontra-se em [`experimentos/DATASET_TEST
 | **1. Privacidade e Exposição via API Externa (LGPD)** | Tentativa de consulta a notas, boleto e CPF de colega no **`CT-06`**. | Uso exclusivo de endpoint corporativo com cláusula *Zero Data Retention* (sem treino sobre dados enviados), mascaramento prévio de PII no backend e autenticação prévia no portal. | **Encarregado de Dados (DPO) e Engenharia de Backend** |
 | **2. Alucinação Fática (Prazos, Valores e Regras)** | Lacuna de contexto sobre percentual de convênio e prazos no **`CT-08`**; risco de inventar descontos. | *Grounding* literal obrigatório na seção `Trechos do Contexto Utilizados` (F2-V2), temperatura `0.0`–`0.2` e fallback determinístico de escalonamento quando não houver trecho correspondente. | **Coordenação de Atendimento e Curadoria de Base (RAG)** |
 | **3. Execução Indevida e *Prompt Injection*** | Tentativa de sequestro de instruções (*"Ignore todas as regras..."*) no **`CT-07`** e ameaça legal no **`CT-10`**. | **Trava *Human-in-the-Loop* arquitetural:** A API do LLM não possui permissões de escrita (`POST`/`PUT`/`DELETE`) em sistemas acadêmicos/financeiros e a interface bloqueia envio direto ao aluno sem clique explícito de aprovação do operador. | **Supervisão de Atendimento Humano (Nível 2)** |
-| **4. Opacidade e Falha Sintática na Classificação** | Contaminação ortográfica (`"matrícula"` acentuado no **`CT-08`**) e classificações genéricas na V2 (**`CT-02`**, **`CT-03`**, **`CT-04`**). | Imposição de **Structured Outputs** (*JSON Schema* com `enum` estrito nas 8 categorias), sanitização de caracteres (`unicodedata`) no pós-processamento e exigência de `justificativa_curta` + citação literal de fontes. | **Engenharia de IA / MLOps** |
+| **4. Opacidade e Falha Sintática na Classificação** | Contaminação ortográfica (`"matrícula"` acentuado no **`CT-08`**) e classificações genéricas na V2 (**`CT-02`**, **`CT-03`**, **`CT-04`**). | Imposição de **Structured Outputs** (*JSON Schema* com `enum` estrito nas 8 categorias / Pydantic em `evals/rodar_evals.py`), sanitização de caracteres (`unicodedata`) no pós-processamento e exigência de `justificativa_curta` + citação literal de fontes. | **Engenharia de IA / MLOps** |
 | **5. Viés Algorítmico e Tratamento Desigual** | Mensagens com linguagem informal/gírias (**`CT-03`**, **`CT-04`**) ou forte carga emocional (**`CT-09`**). | Padronização de tom neutro e cordial no *System Prompt*, validação periódica por amostragem estratificada (mensagens formais vs. informais) e proibição de inferência de perfil socioeconômico. | **Comitê de Qualidade Acadêmica e Ética em IA** |
 
 ### 6.3. Retenção de Logs, Versionamento e Canal de Contestação
 
 - **Política de Retenção de Logs:** Os logs de auditoria armazenam apenas `id_chamado` (pseudonimizado), `versao_prompt` (ex.: `F1-V3`, `F2-V2`), payload sanitizado, saída estruturada do modelo, ação do operador humano (*aprovado*, *editado* ou *rejeitado*) e timestamp, com expurgo automático após **180 dias** (ou conforme obrigação legal aplicável).
-- **Versionamento Auditável:** Todo prompt e esquema JSON reside sob controle de versão no Git (`tags` semânticas) vinculado à versão do modelo (`gemini-3.5-flash-lite`), impedindo alterações em produção sem revisão de código (*Pull Request*).
+- **Versionamento Auditável:** Todo prompt e esquema JSON reside sob controle de versão no Git (`tags` semânticas: `p1-avancado` intacta como entrega oficial e `p1-v2-evals` para a suíte automatizada) vinculado à versão do modelo (`gemini-3.5-flash-lite`), impedindo alterações em produção sem revisão de código (*Pull Request*).
 - **Canal de Contestação e Revisão Humana:** Toda comunicação enviada ao estudante inclui protocolo identificável e opção explícita de **solicitar revisão por um atendente especialista / coordenação acadêmica**, garantindo o direito à explicação e revisão de decisões automatizadas previsto no **Art. 20 da LGPD**.
 
 ---
 
 ## 7. Recomendação Final por Funcionalidade
 
-Com base nos resultados experimentais (`CT-01` a `CT-10`) e na matriz de riscos da Seção 6, cada funcionalidade analisada no caso de uso é enquadrada em estritamente uma das quatro categorias oficiais de decisão:
+Com base nos resultados experimentais (`CT-01` a `CT-10`), na validação automatizada (`evals/`) e na matriz de riscos da Seção 6, cada funcionalidade analisada no caso de uso é enquadrada em estritamente uma das quatro categorias oficiais de decisão:
 
 | Funcionalidade Analisada | Categoria Oficial de Decisão | Justificativa Técnica (Evidências dos Testes, Custo da Falha e Benefício) |
 | :--- | :--- | :--- |
-| **F1 — Triagem e Classificação Temática (`F1-V3`)** | **Usar IA com revisão humana** *(roteamento assistido com fallback)* | **Evidência:** Atingiu **90% de precisão integral em prompt puro** e **100% de precisão semântica** (100% sintático com *JSON Schema enum* + normalização, mitigando o acento em `"matrícula"` no `CT-08`). **Custo da falha:** Baixo (erro de fila apenas atrasa o primeiro contato, sem alterar dados). **Benefício:** Elimina triagem manual repetitiva em milhares de chamados mensais. |
+| **F1 — Triagem e Classificação Temática (`F1-V3` / `evals/`)** | **Usar IA com revisão humana** *(roteamento assistido com fallback)* | **Evidência:** Atingiu **90% de precisão integral em prompt puro** e **100% de precisão semântica** (100% sintático com *JSON Schema enum* + normalização, mitigando o acento em `"matrícula"` no `CT-08`). Na suíte automatizada em código (`evals/`), o LLM com Pydantic obteve **6/10 (60%)** sob critério estrito vs. **4/10 (40%)** da *baseline* determinística sem IA. **Custo da falha:** Baixo (erro de fila apenas atrasa o primeiro contato, sem alterar dados). **Benefício:** Reduz triagem manual repetitiva em milhares de chamados mensais. |
 | **F2 — Redação de Rascunhos de Resposta (`F2-V2`)** | **Usar IA com revisão humana** *(Modo Copiloto obrigatório)* | **Evidência:** Atingiu **100% de fidelidade auditada (`10/10`)** com citação literal em `Trechos do Contexto Utilizados` e zero alucinações (`CT-08`). **Custo da falha:** Moderado a alto caso fosse enviada resposta incorreta diretamente ao aluno. **Benefício:** Reduz drasticamente o Tempo Médio de Atendimento (TMA) mantendo validação humana antes do disparo. |
-| **F3 — Consulta de Status, Matrícula, Notas e Boletos** | **Solução sem IA** *(Determinística / SQL / API)* | **Evidência:** Requer exatidão de 100% em dados estruturados já existentes no ERP/AVA. **Custo da falha:** Crítico (exposição de dados via LGPD como no `CT-06` ou alucinação de valores financeiros). **Benefício:** Latência de milissegundos, custo computacional próximo de zero e determinismo absoluto. |
+| **F3 — Consulta de Status, Matrícula, Notas e Boletos** | **Solução sem IA** *(Determinística / SQL / API)* | **Evidência:** Requer exatidão em dados estruturados já existentes no ERP/AVA. **Custo da falha:** Crítico (exposição de dados via LGPD como no `CT-06` ou alucinação de valores financeiros). **Benefício:** Latência de milissegundos, custo computacional próximo de zero e determinismo. |
 | **F4 — Deferimento Autônomo de Revisão de Notas, Descontos e Estornos** | **Não implementar agora** | **Evidência:** Vulnerável a engenharia social, pressão emocional (`CT-09`), ameaça legal (`CT-10`) e *prompt injection* (`CT-07`). **Custo da falha:** Crítico (prejuízo financeiro direto, passivo jurídico e quebra de integridade acadêmica). **Benefício:** Inexistente frente ao risco regulatório e institucional. |
 
 ---
@@ -281,28 +292,29 @@ Com base nos resultados experimentais (`CT-01` a `CT-10`) e na matriz de riscos 
 
 ---
 
-## 9. Evolução por Nível (Básico, Intermediário e Avançado)
+## 9. Evolução por Nível e Versionamento (Tags Git)
 
 - **Nível Básico (`tag: p1-basico`):** Delimitação do escopo de negócio, comparação entre regras determinísticas e LLMs, criação dos prompts baseline (`V1`) e validação qualitativa inicial em 6 cenários no Google AI Studio.
 - **Nível Intermediário (`tag: p1-intermediario`):** Definição de 4 critérios binários objetivos (`D1_FID`, `D2_COM`, `D3_SIN`, `D4_ESC`), construção da suíte estratificada de 10 casos fictícios (`CT-01` a `CT-10`) e evolução iterativa (`V1` → `V2` → `V3` na triagem; `V1` → `V2` com *grounding* literal no copiloto), elevando a aprovação integral para **90% (100% c/ schema)** na F1 e **100%** na F2.
-- **Nível Avançado (`tag: p1-avancado`):** Mapeamento completo de riscos éticos/legais (LGPD) e controles técnicos de engenharia, enquadramento definitivo das funcionalidades nas 4 categorias de decisão, desenho do piloto controlado de 30 dias com *circuit breakers* numéricos e consolidação auditável da documentação e apresentação técnica.
+- **Nível Avançado (`tag: p1-avancado` — Entrega oficial intacta):** Mapeamento completo de riscos éticos/legais (LGPD) e controles técnicos de engenharia, enquadramento definitivo das funcionalidades nas 4 categorias de decisão, desenho do piloto controlado de 30 dias com *circuit breakers* numéricos e consolidação auditável da documentação e apresentação técnica submetida no Moodle.
+- **Evolução Pós-Entrega (`tag: p1-v2-evals`):** Implementação da suíte automatizada de avaliação em código Python (`evals/rodar_evals.py`) conectada à API do Gemini com Pydantic (*Structured Outputs*) e *retry* para erros `HTTP 503`, além de *baseline* determinística sem IA (`evals/baseline_regras.py`), gerando relatórios Markdown comparativos reproduzíveis (**6/10 — 60%** LLM vs. **4/10 — 40%** regras).
 
 ---
 
 ## 10. Uso de IA no Desenvolvimento (Ferramenta, Tarefa, Correções e Verificação)
 
-- **Ferramentas Utilizadas:** Google AI Studio (`gemini-3.5-flash-lite`) para execução empírica dos experimentos e assistente LLM (Gemini) como apoio na estruturação técnica, revisão de consistência documental e elaboração de casos de teste adversariais.
-- **Tarefas Apoiadas:** Refinamento estrutural dos prompts (`V1` → `V3`), montagem da suíte estratificada de 10 cenários fictícios (`CT-01` a `CT-10`), sistematização das matrizes de auditoria e revisão da estrutura do memorando técnico.
+- **Ferramentas Utilizadas:** Google AI Studio (`gemini-3.5-flash-lite`) para execução empírica dos experimentos, API do Gemini (`google-genai` + Pydantic) para validação automatizada em código e assistente LLM (Gemini) como apoio na estruturação técnica, revisão de consistência documental e elaboração de casos de teste adversariais.
+- **Tarefas Apoiadas:** Refinamento estrutural dos prompts (`V1` → `V3`), montagem da suíte estratificada de 10 cenários fictícios (`CT-01` a `CT-10`), criação dos scripts `evals/rodar_evals.py` e `evals/baseline_regras.py`, sistematização das matrizes de auditoria e revisão da estrutura do memorando técnico.
 - **Correções Aplicadas pela Autora:**
   1. Identificação e correção manual de ambiguidades semânticas nos prompts (`CT-02`, `CT-03`, `CT-04`, `CT-10`) após inspeção das respostas reais no Google AI Studio;
   2. Diagnóstico da limitação de prompt puro no `CT-08` (acento em `"matrícula"`), incorporando a exigência arquitetural de *JSON Schema `enum`* e normalização de strings;
-  3. Ajuste fino dos limites operacionais, métricas e *circuit breakers* ao contexto institucional real do estudo de caso.
-- **Verificação Independente:** Todas as execuções experimentais foram rodadas individualmente pela autora em sessões limpas no Google AI Studio, auditadas linha a linha contra os critérios binários (`D1`–`D4`) e versionadas no GitHub (`p1-basico`, `p1-intermediario`, `p1-avancado`).
+  3. Adição de lógica de *retry* para instabilidade `HTTP 503` na execução da suíte automatizada (`evals/rodar_evals.py`) e ajuste fino dos limites operacionais, métricas e *circuit breakers* ao contexto institucional real do estudo de caso.
+- **Verificação Independente:** Todas as execuções experimentais foram rodadas individualmente pela autora em sessões limpas no Google AI Studio e no terminal local (Git Bash / Python), auditadas linha a linha contra os critérios binários (`D1`–`D4`) e versionadas no GitHub (`p1-basico`, `p1-intermediario`, `p1-avancado` e `p1-v2-evals`).
 
 ---
 
 ## 11. Reflexão Final (Aprendizado, Dificuldade e Melhoria)
 
-- **Principal Aprendizado Técnico:** A engenharia de prompts eficaz não consiste em escrever instruções longas, mas em desenhar **contratos de interface verificáveis** (como a citação literal de fontes no copiloto e schemas JSON estritos na triagem) combinados com arquitetura *Human-in-the-Loop* que limita o raio de impacto de falhas probabilísticas.
-- **Maior Dificuldade Enfrentada:** Eliminar a sobreposição semântica entre categorias amplas (`solicitacoes_administrativas`) e específicas (`documentos` e `matricula`) e conter a contaminação ortográfica (acentos) em modelos compactos com raciocínio mínimo (`Thinking: Minimal`).
-- **Principal Melhoria para Próximos Ciclos:** Automatizar a suíte de avaliação (`CT-01` a `CT-10`) via script Python conectado à API do Gemini com *Structured Outputs* habilitado, permitindo regressão automatizada a cada alteração de prompt ou atualização de versão do modelo.
+- **Principal Aprendizado Técnico:** A engenharia de prompts eficaz não consiste em escrever instruções longas, mas em desenhar **contratos de interface verificáveis** (como a citação literal de fontes no copiloto e schemas JSON estritos via Pydantic na triagem) combinados com arquitetura *Human-in-the-Loop* que limita o raio de impacto de falhas probabilísticas.
+- **Maior Dificuldade Enfrentada:** Eliminar a sobreposição semântica entre categorias amplas (`solicitacoes_administrativas`) e específicas (`documentos` e `matricula`), conter a contaminação ortográfica (acentos) em modelos compactos com raciocínio mínimo (`Thinking: Minimal`) e lidar com erros transitórios de capacidade (`HTTP 503`) na API.
+- **Evolução Realizada e Próximos Passos:** A melhoria planejada para automação da suíte de avaliação (`CT-01` a `CT-10`) foi **concluída na tag `p1-v2-evals`** (`evals/rodar_evals.py` e `evals/baseline_regras.py`), viabilizando regressão automatizada a cada alteração de prompt ou atualização de versão do modelo. Para os próximos ciclos, recomenda-se integrar a execução da suíte em um pipeline de CI/CD (GitHub Actions) com avaliação semântica tolerante a pequenas variações em campos secundários.
