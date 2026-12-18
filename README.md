@@ -7,7 +7,7 @@
 
 > **Programa:** Capacitação em Sistemas Agentes — Instituto Hardware BR (HBr) / SOFTEX  
 > **Projeto:** P1 — Análise de Viabilidade para um Caso Real (Competências C05–C09)  
-> **Autora:** Andressa Alves de Souza  
+> **Autora:** Andressa Alves de Souza | [GitHub](https://github.com/andressasouza98)  
 > **Status:** ✅ Nível Avançado concluído (`tag: p1-avancado`)  
 
 ---
@@ -79,8 +79,8 @@ Cada execução foi auditada por critérios binários (`1 = PASS` / `0 = FAIL`) 
 
 | Funcionalidade | Versão Final | Taxa de Aprovação Integral (`1/1/1/1`) | Evolução Empírica Documentada |
 | :--- | :---: | :---: | :--- |
-| **F1 — Triagem e Classificação** | **V3** | **90%** *(100% com schema/normalização)* | `V1` (40%) $\rightarrow$ `V2` (60%) $\rightarrow$ `V3` (90% em prompt puro; 100% com `enum`/sanitização de acentos) |
-| **F2 — Copiloto de Resposta** | **V2** | **100%** | `V1` (70%) $\rightarrow$ `V2` (100% de fidelidade auditada sem alucinações em toda a bateria) |
+| **F1 — Triagem e Classificação** | **V3** | **90%** *(100% com schema/normalização)* | `V1` (40%) → `V2` (60%) → `V3` (90% em prompt puro; 100% com `enum`/sanitização de acentos) |
+| **F2 — Copiloto de Resposta** | **V2** | **100%** | `V1` (70%) → `V2` (100% de fidelidade auditada sem alucinações em toda a bateria) |
 
 ### Instruções para Reprodução no Google AI Studio
 
@@ -93,9 +93,13 @@ Cada execução foi auditada por critérios binários (`1 = PASS` / `0 = FAIL`) 
 
 ## 6. Governança, LGPD e *Circuit Breakers* (Resumo Operacional)
 
-* **Privacidade (LGPD):** Autenticação prévia no portal + middleware determinístico de *PII Masking* (`[CPF_OCULTO]`, `[RA_OCULTO]`, `[EMAIL_OCULTO]`) antes de qualquer chamada externa, retenção de logs pseudonimizados por 180 dias e canal de revisão humana (Art. 20 da LGPD).
-* **Piloto Controlado (30 Dias):** Restrito às filas de `documentos` e `acesso_ambiente_virtual` (teto de 15% do tráfego / 150 chamados/dia), operado por 4 atendentes sêniores com aprovação manual obrigatória de 100% dos rascunhos.
-* ***Circuit Breakers* Automáticos:** Parada imediata da API via *feature flag* se ocorrerem $\ge 2$ alucinações fáticas em 24h, $> 2\%$ de falhas de schema JSON em 100 requisições, $> 40\%$ de rejeição de rascunhos por 2 dias seguidos ou latência `p95` $> 8\text{s}$ por 15 minutos.
+* **Privacidade (LGPD):** Autenticação prévia no portal + middleware determinístico de *PII Masking* (`[CPF_OCULTO]`, `[RA_OCULTO]`, `[EMAIL_OCULTO]`, `[TEL_OCULTO]`) antes de qualquer chamada externa, retenção de logs pseudonimizados por **180 dias** e canal de revisão humana (**Art. 20 da LGPD**).
+* **Piloto Controlado (30 Dias):** Restrito às filas de `documentos` e `acesso_ambiente_virtual` (teto de **15% do tráfego / 150 chamados/dia**), operado por **4 atendentes sêniores** com aprovação manual obrigatória de 100% dos rascunhos.
+* ***Circuit Breakers* Automáticos:** Parada imediata da API via *feature flag* se ocorrerem:
+  * **≥ 2** alucinações fáticas em 24h;
+  * **> 2%** de falhas de schema JSON em 100 requisições;
+  * **> 40%** de rejeição de rascunhos por 2 dias seguidos;
+  * Latência `p95 > 8s` por 15 minutos.
 
 ---
 
@@ -104,8 +108,8 @@ Cada execução foi auditada por critérios binários (`1 = PASS` / `0 = FAIL`) 
 * **Memorando Técnico Completo (Versão 3.0 Final):** [`MEMORANDO_TECNICO.md`](./MEMORANDO_TECNICO.md)
 * **Dataset de Testes Estratificado (`CT-01` a `CT-10`):** [`experimentos/DATASET_TESTES.md`](./experimentos/DATASET_TESTES.md)
 * **Diário de Experimentos (`V1` a `V3`):** [`experimentos/DIARIO_EXPERIMENTOS.md`](./experimentos/DIARIO_EXPERIMENTOS.md)
-* **Vídeo de Apresentação Técnica (YouTube — Não Listado):** *[Inserir link após publicação do `[VID-01]`]*
+* **Vídeo de Apresentação:** [https://youtu.be/TbjPvuzbTxU](https://youtu.be/TbjPvuzbTxU) (4 min 11 s — Não listado)
 * **Marcos de Versionamento (Git Tags / Releases):**
   * `p1-basico` — *Concluído* (Delimitação de escopo, análise comparativa e protótipos V1)
-  * `p1-intermediario` — *Concluído* (Critérios binários, dataset de 10 casos e evolução V1 $\rightarrow$ V3)
+  * `p1-intermediario` — *Concluído* (Critérios binários, dataset de 10 casos e evolução V1 → V3)
   * `p1-avancado` — *Concluído* (Matriz de riscos LGPD, piloto controlado, *circuit breakers* e consolidação final)

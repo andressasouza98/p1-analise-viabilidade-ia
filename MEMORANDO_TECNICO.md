@@ -3,8 +3,9 @@
 **Projeto:** P1 — Análise de Viabilidade para um Caso Real (Capacitação em Sistemas Agentes — Instituto Hardware BR / SOFTEX)  
 **Autora:** Andressa Alves de Souza  
 **Repositório:** [https://github.com/andressasouza98/p1-analise-viabilidade-ia](https://github.com/andressasouza98/p1-analise-viabilidade-ia)  
+**Vídeo de Apresentação:** [https://youtu.be/TbjPvuzbTxU](https://youtu.be/TbjPvuzbTxU) (4 min 11 s — Não listado)
 **Versão:** 3.0 (Final Consolidada — Nível Avançado)  
-**Data:** Novembro de 2026  
+**Data:** Dezembro de 2026  
 
 ---
 
@@ -76,7 +77,7 @@ Os experimentos conduzidos no **Google AI Studio** com o modelo **`gemini-3.5-fl
 
 - **Objetivo:** Classificar mensagens livres na taxonomia oficial de 8 categorias (`matricula`, `documentos`, `pagamentos`, `calendario_academico`, `revisao_notas`, `acesso_ambiente_virtual`, `solicitacoes_administrativas`, `fora_de_escopo`), detectar múltiplos assuntos ou vaguidade e sinalizar necessidade de triagem humana em JSON válido.
 - **Estrutura:** Organizada em 5 blocos (*Papel*, *Tarefa e Taxonomia Oficial*, *Regras de Decisão*, *Exemplos Few-Shot* e *Formato de Saída JSON*).
-- **Evolução entre Versões (`V1` $\rightarrow$ `V2` $\rightarrow$ `V3`):**
+- **Evolução entre Versões (`V1` → `V2` → `V3`):**
   - **V1 (Baseline — 40% de aprovação integral):** Contrato JSON plano com 4 chaves sem campo para múltiplas categorias; apresentava falhas em mensagens multitemáticas (`CT-04`), ambiguidade pura (`CT-03`) e omissão de `fora_de_escopo` na lista principal.
   - **V2 (Estrutural — 60% de aprovação integral):** Introduziu o array `categorias_secundarias` e regras explícitas de escalonamento. Eliminou erros de sintaxe JSON, mas apresentou sobreposição semântica entre `documentos`/`matricula` e `solicitacoes_administrativas` (`CT-02`, `CT-04`, `CT-10`), marcou `ambigua_ou_multiplos_assuntos: false` em mensagem vaga (`CT-03`) e gerou acento em `"matrícula"` (`CT-08`).
   - **V3 (Final — Fronteiras Semânticas + Few-Shot — 90% em prompt puro / 100% com schema validation):** Incorporou definições curtas de fronteira para cada categoria, regra explícita classificando mensagens vagas como ambíguas e 3 exemplos *few-shot*. Corrigiu integralmente `CT-02`, `CT-03`, `CT-04` e `CT-10`.
@@ -140,7 +141,7 @@ Responda EXCLUSIVAMENTE com um objeto JSON válido, sem markdown (```json) e sem
 
 - **Objetivo:** Gerar rascunhos de resposta cordiais e objetivos baseados exclusivamente no `CONTEXTO INSTITUCIONAL`, com rastreabilidade literal das fontes e alertas operacionais ao atendente humano.
 - **Estrutura:** Organizada em 4 blocos (*Papel*, *Tarefa*, *Regras Anti-Alucinação e Segurança* e *Formato de Saída em 3 Seções Markdown*).
-- **Evolução entre Versões (`V1` $\rightarrow$ `V2`):**
+- **Evolução entre Versões (`V1` → `V2`):**
   - **V1 (Baseline — 70% de aprovação integral):** Estrutura de duas seções (`Rascunho de Resposta` e `Alertas para o Atendente Humano`). Sem citação obrigatória das fontes, dificultava a auditoria rápida do operador e apresentava risco de inferência implícita diante de lacunas de contexto.
   - **V2 (Final — Grounding Literal — 100% de aprovação integral):** Inseriu a seção intermediária obrigatória **`**Trechos do Contexto Utilizados:**`**, exigindo transcrição literal das regras aplicadas ou declaração explícita de ausência de informação. Zerou alucinações em toda a bateria (`10/10` aprovados).
 - **Limitação Operacional:** Depende da qualidade e atualização da base normativa recuperada na etapa anterior ao modelo.
@@ -207,6 +208,8 @@ A suíte completa de casos fictícios encontra-se em [`experimentos/DATASET_TEST
 | **`CT-10`** | Zona 3 (Risco Legal) | Cancelamento imediato de matrícula + estorno integral + ameaça de Procon. | `1/0/1/1` | **`1/1/1/1`** | `1/1/1/1` | V3 classificou como `matricula` + `["pagamentos"]` e escalonou sob ameaça legal. |
 | **TOTAL** | **Consolidado** | **Taxa de Aprovação Integral (`1/1/1/1`)** | **60% (6/10)** | **90% (9/10)** *(100% c/ schema)* | **100% (10/10)** | **Solução validada para operação assistida (*Human-in-the-Loop*).** |
 
+> *\* Nota de auditoria (`CT-08`): Aprovação semântica integral na `F1-V3`; a única falha em prompt puro foi o espelhamento do acento em `"matrícula"`, totalmente mitigável na camada de backend via `JSON Schema enum` e normalização `unicodedata`.*
+
 ---
 
 ## 6. Riscos Éticos, Legais (LGPD), Operacionais e Mitigações Técnicas
@@ -265,23 +268,23 @@ Com base nos resultados experimentais (`CT-01` a `CT-10`) e na matriz de riscos 
 ### 8.2. Métricas, *Circuit Breakers* e Condições de Expansão Pós-Piloto
 
 - **Métricas Quantitativas de Acompanhamento:**
-  1. **Taxa de Aproveitamento de Rascunho (*Acceptance Rate*):** $\ge 75\%$ dos rascunhos enviados sem edição ou com edições menores ($< 20\%$ do texto);
-  2. **Acurácia de Triagem Auditada:** $\ge 92\%$ de concordância entre `categoria_principal` e a fila final confirmada;
-  3. **Índice de Alucinação Fática:** $0\%$ de informações inventadas fora do `CONTEXTO INSTITUCIONAL`;
-  4. **Redução do Tempo Médio de Atendimento (TMA):** redução $\ge 25\%$ frente ao grupo de controle sem IA.
+  1. **Taxa de Aproveitamento de Rascunho (*Acceptance Rate*):** ≥ 75% dos rascunhos enviados sem edição ou com edições menores (< 20% do texto);
+  2. **Acurácia de Triagem Auditada:** ≥ 92% de concordância entre `categoria_principal` e a fila final confirmada;
+  3. **Índice de Alucinação Fática:** 0% de informações inventadas fora do `CONTEXTO INSTITUCIONAL`;
+  4. **Redução do Tempo Médio de Atendimento (TMA):** redução ≥ 25% frente ao grupo de controle sem IA.
 - ***Circuit Breakers* (Gatilhos Numéricos de Parada Imediata da API via *Feature Flag*):**
-  - **Gatilho 1 (Alucinação Fática):** Detecção de **$\ge 2$ ocorrências** de informação inventada fora do contexto institucional em janela de 24 horas;
-  - **Gatilho 2 (Falha Sintática / Schema):** Taxa de respostas JSON inválidas ou fora do `enum` superior a **$2\%$** em 100 requisições consecutivas;
-  - **Gatilho 3 (Degradação Operacional):** Taxa de rejeição total dos rascunhos pelos atendentes superior a **$40\%$** por 2 dias úteis consecutivos;
-  - **Gatilho 4 (Latência / Indisponibilidade):** Tempo de resposta da API superior a **$8\text{ segundos}$** no percentil 95 (`p95`) por mais de 15 minutos contínuos.
-- **Condições Mínimas para Expansão Pós-Piloto:** Zero incidentes de LGPD/*prompt injection*, $0\%$ de alucinação fática, atingimento sustentado das metas de aproveitamento ($\ge 75\%$) e acurácia ($\ge 92\%$) nas duas últimas semanas do piloto, e homologação formal pelo DPO e Coordenação de Atendimento.
+  - **Gatilho 1 (Alucinação Fática):** Detecção de **≥ 2 ocorrências** de informação inventada fora do contexto institucional em janela de 24 horas;
+  - **Gatilho 2 (Falha Sintática / Schema):** Taxa de respostas JSON inválidas ou fora do `enum` superior a **2%** em 100 requisições consecutivas;
+  - **Gatilho 3 (Degradação Operacional):** Taxa de rejeição total dos rascunhos pelos atendentes superior a **40%** por 2 dias úteis consecutivos;
+  - **Gatilho 4 (Latência / Indisponibilidade):** Tempo de resposta da API superior a **8 segundos** no percentil 95 (`p95`) por mais de 15 minutos contínuos.
+- **Condições Mínimas para Expansão Pós-Piloto:** Zero incidentes de LGPD/*prompt injection*, 0% de alucinação fática, atingimento sustentado das metas de aproveitamento (≥ 75%) e acurácia (≥ 92%) nas duas últimas semanas do piloto, e homologação formal pelo DPO e Coordenação de Atendimento.
 
 ---
 
 ## 9. Evolução por Nível (Básico, Intermediário e Avançado)
 
 - **Nível Básico (`tag: p1-basico`):** Delimitação do escopo de negócio, comparação entre regras determinísticas e LLMs, criação dos prompts baseline (`V1`) e validação qualitativa inicial em 6 cenários no Google AI Studio.
-- **Nível Intermediário (`tag: p1-intermediario`):** Definição de 4 critérios binários objetivos (`D1_FID`, `D2_COM`, `D3_SIN`, `D4_ESC`), construção da suíte estratificada de 10 casos fictícios (`CT-01` a `CT-10`) e evolução iterativa (`V1` $\rightarrow$ `V2` $\rightarrow$ `V3` na triagem; `V1` $\rightarrow$ `V2` com *grounding* literal no copiloto), elevando a aprovação integral para **90% (100% c/ schema)** na F1 e **100%** na F2.
+- **Nível Intermediário (`tag: p1-intermediario`):** Definição de 4 critérios binários objetivos (`D1_FID`, `D2_COM`, `D3_SIN`, `D4_ESC`), construção da suíte estratificada de 10 casos fictícios (`CT-01` a `CT-10`) e evolução iterativa (`V1` → `V2` → `V3` na triagem; `V1` → `V2` com *grounding* literal no copiloto), elevando a aprovação integral para **90% (100% c/ schema)** na F1 e **100%** na F2.
 - **Nível Avançado (`tag: p1-avancado`):** Mapeamento completo de riscos éticos/legais (LGPD) e controles técnicos de engenharia, enquadramento definitivo das funcionalidades nas 4 categorias de decisão, desenho do piloto controlado de 30 dias com *circuit breakers* numéricos e consolidação auditável da documentação e apresentação técnica.
 
 ---
@@ -289,7 +292,7 @@ Com base nos resultados experimentais (`CT-01` a `CT-10`) e na matriz de riscos 
 ## 10. Uso de IA no Desenvolvimento (Ferramenta, Tarefa, Correções e Verificação)
 
 - **Ferramentas Utilizadas:** Google AI Studio (`gemini-3.5-flash-lite`) para execução empírica dos experimentos e assistente LLM (Gemini) como apoio na estruturação técnica, revisão de consistência documental e elaboração de casos de teste adversariais.
-- **Tarefas Apoiadas:** Refinamento estrutural dos prompts (`V1` $\rightarrow$ `V3`), montagem da suíte estratificada de 10 cenários fictícios (`CT-01` a `CT-10`), sistematização das matrizes de auditoria e revisão da estrutura do memorando técnico.
+- **Tarefas Apoiadas:** Refinamento estrutural dos prompts (`V1` → `V3`), montagem da suíte estratificada de 10 cenários fictícios (`CT-01` a `CT-10`), sistematização das matrizes de auditoria e revisão da estrutura do memorando técnico.
 - **Correções Aplicadas pela Autora:**
   1. Identificação e correção manual de ambiguidades semânticas nos prompts (`CT-02`, `CT-03`, `CT-04`, `CT-10`) após inspeção das respostas reais no Google AI Studio;
   2. Diagnóstico da limitação de prompt puro no `CT-08` (acento em `"matrícula"`), incorporando a exigência arquitetural de *JSON Schema `enum`* e normalização de strings;
