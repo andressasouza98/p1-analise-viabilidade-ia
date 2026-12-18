@@ -8,6 +8,7 @@
 
 > **📄 Documento Principal:** [Leia o Memorando Técnico Completo (`MEMORANDO_TECNICO.md`)](./MEMORANDO_TECNICO.md)  
 > **📊 Suite de Avaliação Automatizada (`v2`):** [Relatório LLM (`evals/relatorio_evals.md`)](./evals/relatorio_evals.md) | [Relatório Baseline sem IA (`evals/relatorio_baseline.md`)](./evals/relatorio_baseline.md)
+---
 > **Programa:** Capacitação em Sistemas Agentes — Instituto Hardware BR (HBr) / SOFTEX  
 > **Projeto:** P1 — Análise de Viabilidade para um Caso Real (Competências C05–C09)  
 > **Autora:** Andressa Alves de Souza | [GitHub](https://github.com/andressasouza98)  
